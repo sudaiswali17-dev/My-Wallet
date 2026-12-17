@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket Money</title>
+<meta name="claude:search" content="A pocket money tracker with two tabs. Pocket: add money you receive and log what you spend and where, see how much is left and a history. Loans: track money borrowed from or lent to other people and see who owes whom. Simple mobile-friendly budget and debt tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--text:#1d1d1b;--mute:#77756f;--line:#e6e3db;--accent:#1f7a4d;--bad:#c0392b;--btn:#1d1d1b;--btnt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1e1e1c;--text:#f1efe8;--mute:#9a978f;--line:#2e2d2a;--accent:#4cc38a;--bad:#ff7a6b;--btn:#f1efe8;--btnt:#141413}}
+:root[data-theme="dark"]{--bg:#141413;--card:#1e1e1c;--text:#f1efe8;--mute:#9a978f;--line:#2e2d2a;--accent:#4cc38a;--bad:#ff7a6b;--btn:#f1efe8;--btnt:#141413}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.lbl{color:var(--mute);font-size:13px}
+.bal{font-size:40px;font-weight:700;margin:2px 0 8px}
+.bal.neg{color:var(--bad)}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.stat{font-size:14px}
+.stat b{display:block;font-size:17px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;padding:10px;border:0;background:transparent;color:var(--text);font-size:15px}
+.seg button.on{background:var(--btn);color:var(--btnt)}
+.go{width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:16px;font-weight:600}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.item:last-child{border-bottom:0}
+.what{font-weight:600}
+.date{color:var(--mute);font-size:12px}
+.amt{font-weight:700;white-space:nowrap}
+.amt.in{color:var(--accent)}.amt.out{color:var(--bad)}
+.del{border:0;background:transparent;color:var(--mute);font-size:18px;padding:4px 8px}
+.empty{color:var(--mute);text-align:center;padding:16px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.small{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:5px 10px;font-size:12px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:15px;font-weight:600}.tabs button.on{background:var(--btn);color:var(--btnt)}
+select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}.chk input{width:auto;margin:0}
+.amt.mute{color:var(--mute)}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f7a4d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<main>
+<div class="tabs"><button id="tP" class="on">Pocket</button><button id="tL">Loans</button></div>
+<div id="tabPocket">
+  <div class="card">
+    <div class="top"><span class="lbl">Money left</span><button class="small" id="reset">Reset all</button></div>
+    <div class="bal" id="bal">0.00</div>
+    <div class="row">
+      <div class="stat"><span class="lbl">Total added</span><b id="tin">0.00</b></div>
+      <div class="stat"><span class="lbl">Total spent</span><b id="tout">0.00</b></div>
+      <div class="stat"><span class="lbl">From loans</span><b id="tloan">0.00</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="seg"><button id="bOut" class="on">Spent</button><button id="bIn">Got money</button></div>
+    <input id="amt" type="number" inputmode="decimal" placeholder="Amount">
+    <input id="what" type="text" placeholder="Where / what for? (e.g. Lunch, Bus, Games)">
+    <button class="go" id="add">Add</button>
+  </div>
+
+  <div class="card">
+    <div class="lbl" style="margin-bottom:6px">History</div>
+    <div id="list"></div>
+  </div>
+</div>
+<div id="tabLoans" style="display:none">
+  <div class="card">
+    <div class="lbl">You owe</div>
+    <div class="bal" id="owe">0.00</div>
+    <div class="stat"><span class="lbl">Owed to you</span><b id="owed">0.00</b></div>
+  </div>
+  <div class="card">
+    <select id="ltype">
+      <option value="gave_me">They gave me money</option>
+      <option value="paid_back">I paid them back</option>
+      <option value="i_gave">I gave them money</option>
+      <option value="they_paid">They paid me back</option>
+    </select>
+    <input id="lname" type="text" placeholder="Who? (name)">
+    <input id="lamt" type="number" inputmode="decimal" placeholder="Amount">
+    <label class="chk"><input type="checkbox" id="lcount" checked> Count in my pocket money</label>
+    <button class="go" id="ladd">Add</button>
+  </div>
+  <div class="card"><div class="lbl" style="margin-bottom:6px">People</div><div id="people"></div></div>
+  <div class="card"><div class="lbl" style="margin-bottom:6px">Loan history</div><div id="lhist"></div></div>
+</div>
+</main>
+<script>
+var KEY="pocket-money-v1",LKEY="pocket-loans-v1",items=[],loans=[],type="out";
+function load(){try{var r=localStorage.getItem(KEY);if(r)items=JSON.parse(r)||[]}catch(e){items=[]}
+  try{var q=localStorage.getItem(LKEY);if(q)loans=JSON.parse(q)||[]}catch(e){loans=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));localStorage.setItem(LKEY,JSON.stringify(loans))}catch(e){}}
+function fmt(n){return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){var d=document.createElement("div");d.textContent=s;return d.innerHTML}
+function render(){
+  var tin=0,tout=0;
+  items.forEach(function(i){if(i.type==="in")tin+=i.amount;else tout+=i.amount});
+  var lc=loanCash(),bal=tin-tout+lc,b=document.getElementById("bal");
+  b.textContent=fmt(bal);b.className="bal"+(bal<0?" neg":"");
+  document.getElementById("tin").textContent=fmt(tin);
+  document.getElementById("tout").textContent=fmt(tout);
+  document.getElementById("tloan").textContent=fmt(lc);
+  var l=document.getElementById("list");
+  if(!items.length){l.innerHTML='<div class="empty">Nothing yet. Add your first entry above.</div>';return}
+  l.innerHTML=items.slice().reverse().map(function(i){
+    var d=new Date(i.date);
+    var ds=d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+    return '<div class="item"><div><div class="what">'+esc(i.what)+'</div><div class="date">'+ds+'</div></div>'+
+      '<div style="display:flex;align-items:center"><span class="amt '+i.type+'">'+(i.type==="in"?"+":"-")+fmt(i.amount)+'</span>'+
+      '<button class="del" data-id="'+i.id+'" aria-label="Delete">&times;</button></div></div>';
+  }).join("");
+}
+document.getElementById("bOut").onclick=function(){type="out";this.className="on";document.getElementById("bIn").className=""};
+document.getElementById("bIn").onclick=function(){type="in";this.className="on";document.getElementById("bOut").className=""};
+document.getElementById("add").onclick=function(){
+  var a=parseFloat(document.getElementById("amt").value);
+  var w=document.getElementById("what").value.trim();
+  if(!(a>0))return;
+  items.push({id:Date.now(),type:type,amount:a,what:w||(type==="in"?"Money received":"Spent"),date:new Date().toISOString()});
+  save();
+  document.getElementById("amt").value="";document.getElementById("what").value="";
+  render();
+};
+document.getElementById("list").onclick=function(e){
+  var id=e.target.getAttribute&&e.target.getAttribute("data-id");
+  if(!id)return;
+  items=items.filter(function(i){return String(i.id)!==id});save();render();
+};
+var armed=false,rb=document.getElementById("reset");
+rb.onclick=function(){
+  if(!armed){armed=true;rb.textContent="Tap again to confirm";setTimeout(function(){armed=false;rb.textContent="Reset all"},3000);return}
+  items=[];loans=[];save();armed=false;rb.textContent="Reset all";render();renderLoans();
+};
+var LT={gave_me:["They gave me",1],paid_back:["I paid back",-1],i_gave:["I gave them",-1],they_paid:["They paid me back",1]};
+function loanCash(){var s=0;loans.forEach(function(l){if(l.count)s+=l.v});return s}
+function renderLoans(){
+  var by={},owe=0,owed=0;
+  loans.forEach(function(l){var k=l.name.toLowerCase();by[k]=by[k]||{name:l.name,n:0};by[k].n+=l.v});
+  var keys=Object.keys(by);
+  keys.forEach(function(k){var n=by[k].n;if(n>0.005)owe+=n;else if(n<-0.005)owed-=n});
+  document.getElementById("owe").textContent=fmt(owe);
+  document.getElementById("owed").textContent=fmt(owed);
+  document.getElementById("people").innerHTML=keys.length?keys.map(function(k){
+    var p=by[k],n=p.n,t,c;
+    if(n>0.005){t="You owe "+esc(p.name);c="out"}else if(n<-0.005){t=esc(p.name)+" owes you";c="in"}else{t=esc(p.name)+" is settled";c="mute"}
+    return '<div class="item"><div class="what">'+t+'</div><span class="amt '+c+'">'+fmt(Math.abs(n))+'</span></div>';
+  }).join(""):'<div class="empty">No loans yet.</div>';
+  document.getElementById("lhist").innerHTML=loans.length?loans.slice().reverse().map(function(l){
+    var d=new Date(l.date);
+    var ds=d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
+    return '<div class="item"><div><div class="what">'+esc(l.name)+' - '+LT[l.type][0]+'</div><div class="date">'+ds+(l.count?'':' - not in pocket')+'</div></div>'+
+      '<div style="display:flex;align-items:center"><span class="amt '+(l.v>0?'in':'out')+'">'+fmt(Math.abs(l.v))+'</span>'+
+      '<button class="del" data-lid="'+l.id+'" aria-label="Delete">&times;</button></div></div>';
+  }).join(""):'<div class="empty">Nothing yet.</div>';
+}
+document.getElementById("ladd").onclick=function(){
+  var a=parseFloat(document.getElementById("lamt").value),n=document.getElementById("lname").value.trim(),t=document.getElementById("ltype").value;
+  if(!(a>0)||!n)return;
+  loans.push({id:Date.now(),type:t,name:n,v:a*LT[t][1],count:document.getElementById("lcount").checked,date:new Date().toISOString()});
+  save();document.getElementById("lamt").value="";document.getElementById("lname").value="";
+  render();renderLoans();
+};
+document.getElementById("lhist").onclick=function(e){
+  var id=e.target.getAttribute&&e.target.getAttribute("data-lid");
+  if(!id)return;
+  loans=loans.filter(function(l){return String(l.id)!==id});save();render();renderLoans();
+};
+function show(w){
+  document.getElementById("tabPocket").style.display=w==="P"?"":"none";
+  document.getElementById("tabLoans").style.display=w==="L"?"":"none";
+  document.getElementById("tP").className=w==="P"?"on":"";
+  document.getElementById("tL").className=w==="L"?"on":"";
+}
+document.getElementById("tP").onclick=function(){show("P")};
+document.getElementById("tL").onclick=function(){show("L")};
+load();render();renderLoans();
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>
+</body>
+</html>
