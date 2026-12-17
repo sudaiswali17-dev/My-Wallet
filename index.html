@@ -6,43 +6,52 @@
 <meta name="claude:search" content="A pocket money tracker with two tabs. Pocket: add money you receive and log what you spend and where, see how much is left and a history. Loans: track money borrowed from or lent to other people and see who owes whom. Simple mobile-friendly budget and debt tracker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-:root{--bg:#f6f5f1;--card:#fff;--text:#1d1d1b;--mute:#77756f;--line:#e6e3db;--accent:#1f7a4d;--bad:#c0392b;--btn:#1d1d1b;--btnt:#fff;
+:root{--bg:#f5f4fa;--card:#fff;--text:#22203a;--mute:#8b88a3;--line:#ecebf4;--accent:#2fb585;--bad:#e8685f;--pri:#5b4bd5;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--card:#1e1e1c;--text:#f1efe8;--mute:#9a978f;--line:#2e2d2a;--accent:#4cc38a;--bad:#ff7a6b;--btn:#f1efe8;--btnt:#141413}}
-:root[data-theme="dark"]{--bg:#141413;--card:#1e1e1c;--text:#f1efe8;--mute:#9a978f;--line:#2e2d2a;--accent:#4cc38a;--bad:#ff7a6b;--btn:#f1efe8;--btnt:#141413}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14131f;--card:#1d1c2c;--text:#f1f0fa;--mute:#9a97b3;--line:#2a2940;--accent:#4cd6a2;--bad:#ff857c;--pri:#7b6cf0}}
+:root[data-theme="dark"]{--bg:#14131f;--card:#1d1c2c;--text:#f1f0fa;--mute:#9a97b3;--line:#2a2940;--accent:#4cd6a2;--bad:#ff857c;--pri:#7b6cf0}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 main{max-width:480px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+.hero{border:0;color:#fff;background:linear-gradient(145deg,#34306e,#5b4bd5);box-shadow:0 10px 24px rgba(52,48,110,.22)}
+.hero.alt{background:linear-gradient(145deg,#12545c,#1f8a86);box-shadow:0 10px 24px rgba(18,84,92,.22)}
+.hero .lbl{color:rgba(255,255,255,.72)}
+.hero .bal.neg{color:#ffd9a8}
+.hero .stat{background:rgba(255,255,255,.12);border-radius:14px;padding:9px 11px}
+.hero .small{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.85)}
 .lbl{color:var(--mute);font-size:13px}
-.bal{font-size:40px;font-weight:700;margin:2px 0 8px}
+.bal{font-size:42px;font-weight:700;margin:2px 0 10px;letter-spacing:-.5px}
 .bal.neg{color:var(--bad)}
 .row{display:flex;gap:8px}
 .row>*{flex:1}
-.stat{font-size:14px}
-.stat b{display:block;font-size:17px}
-input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px}
-.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px}
-.seg button{flex:1;padding:10px;border:0;background:transparent;color:var(--text);font-size:15px}
-.seg button.on{background:var(--btn);color:var(--btnt)}
-.go{width:100%;padding:13px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-size:16px;font-weight:600}
-.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);gap:8px}
+.stat{font-size:13px}
+.stat b{display:block;font-size:17px;font-weight:600}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px}
+input:focus,select:focus{outline:2px solid var(--pri);border-color:transparent}
+.seg{display:flex;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;padding:10px;border:0;border-radius:11px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
+.seg button.on{background:var(--pri);color:#fff}
+.go{width:100%;padding:14px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-size:16px;font-weight:600}
+.item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:8px}
 .item:last-child{border-bottom:0}
 .what{font-weight:600}
-.date{color:var(--mute);font-size:12px}
-.amt{font-weight:700;white-space:nowrap}
-.amt.in{color:var(--accent)}.amt.out{color:var(--bad)}
-.del{border:0;background:transparent;color:var(--mute);font-size:18px;padding:4px 8px}
+.date{color:var(--mute);font-size:12px;margin-top:1px}
+.amt{font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:999px;font-size:14px}
+.amt.in{color:var(--accent);background:rgba(47,181,133,.13)}
+.amt.out{color:var(--bad);background:rgba(232,104,95,.13)}
+.amt.mute{color:var(--mute);background:var(--bg)}
+.del{border:0;background:transparent;color:var(--mute);font-size:20px;padding:4px 8px}
 .empty{color:var(--mute);text-align:center;padding:16px 0}
 .top{display:flex;justify-content:space-between;align-items:center}
-.small{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;padding:5px 10px;font-size:12px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}.tabs button{flex:1;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:15px;font-weight:600}.tabs button.on{background:var(--btn);color:var(--btnt)}
-select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;margin-bottom:8px}
-.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px}.chk input{width:auto;margin:0}
-.amt.mute{color:var(--mute)}
+.small{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;padding:5px 10px;font-size:12px}
+.tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;padding:11px;border:0;border-radius:12px;background:transparent;color:var(--mute);font-size:15px;font-weight:600}
+.tabs button.on{background:var(--pri);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:10px;color:var(--mute)}.chk input{width:auto;margin:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f7a4d">
+<meta name="theme-color" content="#34306e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -50,7 +59,7 @@ select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;b
 <main>
 <div class="tabs"><button id="tP" class="on">Pocket</button><button id="tL">Loans</button></div>
 <div id="tabPocket">
-  <div class="card">
+  <div class="card hero">
     <div class="top"><span class="lbl">Money left</span><button class="small" id="reset">Reset all</button></div>
     <div class="bal" id="bal">0.00</div>
     <div class="row">
@@ -73,7 +82,7 @@ select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;b
   </div>
 </div>
 <div id="tabLoans" style="display:none">
-  <div class="card">
+  <div class="card hero alt">
     <div class="lbl">You owe</div>
     <div class="bal" id="owe">0.00</div>
     <div class="stat"><span class="lbl">Owed to you</span><b id="owed">0.00</b></div>
@@ -87,6 +96,7 @@ select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;b
     </select>
     <input id="lname" type="text" placeholder="Who? (name)">
     <input id="lamt" type="number" inputmode="decimal" placeholder="Amount">
+    <input id="lnote" type="text" placeholder="How / why? (e.g. paid cash, bought lunch for him)">
     <label class="chk"><input type="checkbox" id="lcount" checked> Count in my pocket money</label>
     <button class="go" id="ladd">Add</button>
   </div>
@@ -157,7 +167,7 @@ function renderLoans(){
   document.getElementById("lhist").innerHTML=loans.length?loans.slice().reverse().map(function(l){
     var d=new Date(l.date);
     var ds=d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"});
-    return '<div class="item"><div><div class="what">'+esc(l.name)+' - '+LT[l.type][0]+'</div><div class="date">'+ds+(l.count?'':' - not in pocket')+'</div></div>'+
+    return '<div class="item"><div><div class="what">'+esc(l.name)+' - '+LT[l.type][0]+'</div><div class="date">'+ds+(l.count?'':' - not in pocket')+'</div>'+(l.note?'<div class="date" style="color:var(--text)">'+esc(l.note)+'</div>':'')+'</div>'+
       '<div style="display:flex;align-items:center"><span class="amt '+(l.v>0?'in':'out')+'">'+fmt(Math.abs(l.v))+'</span>'+
       '<button class="del" data-lid="'+l.id+'" aria-label="Delete">&times;</button></div></div>';
   }).join(""):'<div class="empty">Nothing yet.</div>';
@@ -165,8 +175,8 @@ function renderLoans(){
 document.getElementById("ladd").onclick=function(){
   var a=parseFloat(document.getElementById("lamt").value),n=document.getElementById("lname").value.trim(),t=document.getElementById("ltype").value;
   if(!(a>0)||!n)return;
-  loans.push({id:Date.now(),type:t,name:n,v:a*LT[t][1],count:document.getElementById("lcount").checked,date:new Date().toISOString()});
-  save();document.getElementById("lamt").value="";document.getElementById("lname").value="";
+  loans.push({id:Date.now(),type:t,name:n,v:a*LT[t][1],count:document.getElementById("lcount").checked,note:document.getElementById("lnote").value.trim(),date:new Date().toISOString()});
+  save();document.getElementById("lamt").value="";document.getElementById("lname").value="";document.getElementById("lnote").value="";
   render();renderLoans();
 };
 document.getElementById("lhist").onclick=function(e){
